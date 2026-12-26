@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Midnight Cat Parlour | Free Twitch overlay for OBS</title>
+  <meta name="description" content="Give Twitch chat four cats to collect with !cat. Try Midnight Cat Parlour and download the free OBS overlay. No login, key or bot needed.">
+  <meta name="theme-color" content="#1b102e">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:title" content="Midnight Cat Parlour | Free Twitch overlay for OBS">
+  <meta property="og:description" content="Viewers type !cat to open a mystery box and collect one of four cats. Try the demo and download the free edition.">
+  <meta property="og:url" content="https://darkiiraze.github.io/midnight-cat-parlour/">
+  <meta property="og:image" content="https://darkiiraze.github.io/midnight-cat-parlour/og.png">
+  <meta property="og:image:alt" content="Midnight Cat Parlour with four illustrated cats">
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #1b102e;
+      --plum: #33204d;
+      --gold: #ffc36b;
+      --lilac: #c9a8ff;
+      --cream: #fff0d2;
+      --muted: #d8c8eb;
+      --rule: #654972;
+      --book: Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box }
+
+    body {
+      margin: 0;
+      background: var(--night);
+      color: #f4eafa;
+      font: 1.0625rem/1.6 "Segoe UI", system-ui, sans-serif;
+    }
+
+    h1, h2, p, figure, ol { margin: 0 }
+
+    h1, h2 {
+      font-family: var(--book);
+      color: var(--cream);
+      line-height: 1.08;
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    h1 {
+      margin: .13em 0 .2em;
+      font-size: clamp(2.9rem, 7.3vw, 5.25rem);
+      letter-spacing: -.045em;
+      text-shadow: 0 3px 0 #160e28, 0 0 36px #ffca7326;
+    }
+
+    h2 {
+      margin-bottom: 1.75rem;
+      font-size: clamp(2.1rem, 5vw, 3rem);
+      letter-spacing: -.03em;
+    }
+
+    p { text-wrap: pretty }
+
+    a {
+      color: var(--lilac);
+      text-underline-offset: .22em;
+    }
+
+    a:hover { color: var(--cream) }
+
+    :focus-visible {
+      outline: 3px solid #fff3bd;
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+
+    svg { display: block }
+
+    code {
+      font: 600 .95em Consolas, monospace;
+      color: var(--gold);
+    }
+
+    .skip {
+      position: absolute;
+      left: 1rem;
+      top: 1rem;
+      z-index: 2;
+      padding: .6rem 1rem;
+      background: var(--night);
+      transform: translateY(-200%);
+    }
+
+    .skip:focus { transform: none }
+
+    .hero {
+      position: relative;
+      isolation: isolate;
+      padding: clamp(1.75rem, 4.5vh, 3.8rem) 1rem 0;
+      text-align: center;
+      background:
+        radial-gradient(ellipse at 50% 34%, #513064 0, transparent 63%),
+        linear-gradient(var(--plum), var(--night) 94%);
+    }
+
+    .sky {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .sky::before, .sky::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(1.4px 1.4px at 21px 34px, #ffdaa9, transparent),
+        radial-gradient(2px 2px at 106px 125px, #d4baff, transparent),
+        radial-gradient(1px 1px at 164px 53px, #fff3da, transparent);
+      background-size: 207px 181px;
+      mask-image: linear-gradient(90deg, #000, transparent 38% 62%, #000);
+    }
+
+    .sky::after {
+      transform: rotate(180deg);
+      opacity: .55;
+    }
+
+    .charm {
+      position: absolute;
+      top: 0;
+      width: min(19vw, 19rem);
+      color: var(--gold);
+      filter: drop-shadow(0 2px 10px #ffbd5840);
+    }
+
+    .left { left: 0 }
+
+    .right {
+      right: 0;
+      transform: scaleX(-1);
+    }
+
+    .edition {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: .9rem;
+      color: var(--gold);
+      font-size: .78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .19em;
+    }
+
+    .edition::before, .edition::after {
+      content: "";
+      width: min(12vw, 5rem);
+      height: 7px;
+      background: currentColor;
+      clip-path: polygon(0 50%, 90% 39%, 95% 0, 100% 50%, 95% 100%, 90% 61%);
+    }
+
+    .edition::after { transform: scaleX(-1) }
+
+    .intro {
+      margin: auto;
+      font-size: clamp(1rem, 1.7vw, 1.2rem);
+      text-wrap: balance;
+    }
+
+    .intro code {
+      padding: .05em .35em;
+      border: 1px solid #b28463;
+      border-radius: .35em;
+      background: #251330;
+    }
+
+    .theatre {
+      max-width: clamp(42rem, 94vh, 54rem);
+      margin: clamp(1.4rem, 3.5vh, 2rem) auto 1.65rem;
+      padding: 7px 7px 0;
+      background: #251636;
+      border: 1px solid #edb970;
+      border-radius: 21px;
+      box-shadow:
+        0 0 0 4px #2b193e,
+        0 0 0 5px #977050,
+        0 18px 48px #0e061e99;
+    }
+
+    .screen {
+      aspect-ratio: 16 / 9;
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      background: radial-gradient(ellipse, #503365, var(--plum) 75%);
+      box-shadow: 0 0 0 1px #72506a;
+    }
+
+    iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    iframe:focus-visible { outline-offset: -4px }
+
+    .still {
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      height: 100%;
+      color: var(--cream);
+      font: 1.4rem var(--book);
+    }
+
+    .still svg { width: clamp(5rem, 20vw, 10rem) }
+
+    figcaption {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .2rem .6rem;
+      font-size: .9rem;
+      color: var(--muted);
+    }
+
+    figcaption strong { color: var(--cream) }
+    figcaption span { margin-right: auto }
+
+    .control {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 44px;
+      min-width: 44px;
+      gap: .5rem;
+      padding: 0 .45rem;
+      font: inherit;
+      font-weight: 600;
+      color: var(--lilac);
+      background: none;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .control:hover {
+      color: var(--cream);
+      background: #49305f;
+    }
+
+    [hidden] { display: none }
+
+    #toggle::before {
+      content: "";
+      width: .68rem;
+      height: .68rem;
+      background: currentColor;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+
+    #toggle.playing::before {
+      clip-path: none;
+      border-radius: 2px;
+    }
+
+    .download {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .65em;
+      padding: .77em 1.75em;
+      border: 1px solid #ffe7a4;
+      border-radius: 999px;
+      box-shadow: 0 4px #af683e, 0 8px 28px #ffa53b25;
+      background: var(--gold);
+      color: var(--night);
+      font-weight: 750;
+      font-size: 1.2rem;
+      text-decoration: none;
+    }
+
+    .download:hover {
+      color: var(--night);
+      background: #ffdc96;
+    }
+
+    .note {
+      margin-top: 1rem;
+      font-size: .95rem;
+      color: var(--muted);
+    }
+
+    .chapter {
+      width: min(100% - 2.5rem, 42rem);
+      margin: 4rem auto 0;
+    }
+
+    .chapter::before {
+      display: block;
+      content: "";
+      height: 12px;
+      margin: 0 auto 2.5rem;
+      background:
+        radial-gradient(circle at center, var(--gold) 3px, transparent 4px),
+        linear-gradient(90deg, transparent, var(--rule) 35% 65%, transparent) center / 100% 1px no-repeat;
+    }
+
+    .collection {
+      max-width: 54rem;
+      margin: 4rem auto 0;
+      padding: 0 1rem;
+      text-align: center;
+      background: radial-gradient(ellipse, var(--plum), transparent 70%);
+    }
+
+    .cup {
+      width: 6rem;
+      margin: 0 auto .6rem;
+    }
+
+    .collection h2 { margin-bottom: 1rem }
+
+    .cats {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: .75rem;
+    }
+
+    .tier {
+      display: grid;
+      grid-auto-columns: minmax(0, 1fr);
+      color: var(--lilac);
+    }
+
+    .cat {
+      grid-row: 1;
+      overflow: hidden;
+    }
+
+    .cat img {
+      width: 400%;
+      height: auto;
+      display: block;
+    }
+
+    .cat:nth-child(2) img { margin-left: -100% }
+    .uncommon img { margin-left: -200% }
+    .rare img { margin-left: -300% }
+
+    .cat h3 {
+      margin: .35rem 0 1rem;
+      color: var(--cream);
+      font: 700 clamp(1.15rem, 3.5vw, 1.55rem) var(--book);
+    }
+
+    .tier p {
+      grid-row: 2;
+      margin: 0 .25rem;
+      padding-top: .6rem;
+      border-top: 1px solid;
+      font-size: .98rem;
+    }
+
+    .common p { grid-column: span 2 }
+    .uncommon { color: #91e2dc }
+    .rare { color: #ffaecf }
+    .collection .note { margin-top: 2rem }
+
+    ol {
+      list-style: none;
+      padding: 0;
+      counter-reset: step;
+    }
+
+    li {
+      position: relative;
+      padding-left: 3.75rem;
+      counter-increment: step;
+    }
+
+    li + li { margin-top: 1.65rem }
+
+    li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: .1rem;
+      width: 2.5rem;
+      height: 2.5rem;
+      text-align: center;
+      color: var(--gold);
+      border: 1px solid #b48964;
+      background: var(--plum);
+      border-radius: 50%;
+      font: bold 1.4rem/2.5rem var(--book);
+    }
+
+    li h3 {
+      color: var(--cream);
+      font: bold 1.35rem var(--book);
+      margin: 0 0 .3rem;
+    }
+
+    li p, details p { color: var(--muted) }
+
+    details { border-top: 1px solid var(--rule) }
+    details:last-of-type { border-bottom: 1px solid var(--rule) }
+
+    summary {
+      display: flex;
+      gap: .75rem;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding: 1rem 0;
+      color: var(--cream);
+      list-style: none;
+      font-weight: 600;
+    }
+
+    summary::-webkit-details-marker { display: none }
+
+    summary::after {
+      content: "+";
+      color: var(--gold);
+      font: 1.6rem/1 var(--book);
+    }
+
+    details[open] summary::after { content: "−" }
+    summary:hover { color: var(--gold) }
+    details p { padding: 0 1rem 1.25rem 0 }
+
+    .help {
+      margin: 1.5rem 0;
+      text-align: center;
+    }
+
+    footer {
+      padding: 2rem 1.25rem 2.5rem;
+      margin-top: 3.5rem;
+      background: #160d26;
+      color: var(--muted);
+      text-align: center;
+      font-size: .95rem;
+    }
+
+    footer p + p { margin-top: .85rem }
+    small { font-size: .875rem }
+
+    @media (max-width: 46rem) {
+      .intro { max-width: 29rem }
+      .charm { width: 14vw }
+
+      figcaption {
+        gap: .4rem;
+        padding: .25rem .1rem;
+        font-size: .85rem;
+      }
+
+      figcaption strong { display: none }
+
+      .cats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 1.25rem;
+      }
+
+      .common { grid-column: span 2 }
+      .tier p { font-size: .9rem }
+    }
+
+    @media (max-width: 36rem) {
+      body { font-size: 1rem }
+      .hero { padding-top: 2rem }
+
+      .edition {
+        font-size: .7rem;
+        gap: .55rem;
+      }
+
+      .edition::before, .edition::after { width: 7vw }
+
+      h1 {
+        font-size: clamp(2.55rem, 12.5vw, 4rem);
+        margin: .35em 0 .28em;
+      }
+
+      h1 span { display: block }
+      .charm { width: 21vw }
+
+      .theatre {
+        padding: 4px 4px 0;
+        border-radius: 16px;
+      }
+
+      .screen { border-radius: 12px }
+
+      figcaption {
+        text-align: left;
+        line-height: 1.35;
+        padding-left: .5rem;
+      }
+
+      .control { flex-shrink: 0 }
+      .download { font-size: 1.1rem }
+      .chapter, .collection { margin-top: 3rem }
+      li { padding-left: 3.25rem }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#download">Skip to download</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
+    <defs>
+      <path id="star" d="M0-13Q1-2 9 0Q1 2 0 13Q-1 2-9 0Q-1-2 0-13" fill="currentColor"/>
+
+      <g id="garland">
+        <path d="M-10 48Q112 110 237-7M28 63v113M97 65v37M171 41v29" fill="none" stroke="#c49972" stroke-width="1.4"/>
+        <g fill="currentColor">
+          <circle cx="28" cy="62" r="4"/>
+          <circle cx="97" cy="65" r="4"/>
+          <circle cx="171" cy="41" r="4"/>
+          <circle cx="28" cy="147" r="3"/>
+          <circle cx="97" cy="93" r="2.5"/>
+        </g>
+        <use href="#star" x="28" y="181"/>
+        <use href="#star" x="171" y="77"/>
+        <use href="#star" x="63" y="241" color="#c9a8ff"/>
+        <use href="#star" x="143" y="197" transform="translate(43 59) scale(.7)"/>
+      </g>
+
+      <symbol id="teacup" viewBox="0 0 120 96">
+        <g stroke="#ffc36b" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+          <path fill="#432957" d="M29 56Q18 42 25 15Q27 10 45 24Q56 21 66 24Q83 10 85 15Q92 42 81 56Z"/>
+          <path fill="none" d="M37 37q5 7 10 0m16 0q5 7 10 0M52 42l3 2 3-2M23 41l-10-3m10 8-9 1m73-6 10-3m-10 8 9 1"/>
+          <path fill="#33204d" d="M89 55c29-12 24 16-9 17l5-7c17 0 20-12 4-5ZM19 52h72q-4 30-36 30T19 52Z"/>
+          <path fill="none" d="M16 82q39 10 78 0M21 59h68"/>
+          <path fill="#c9a8ff" d="M33 55a6 7 0 1 1 12 0q-6 4-12 0m32 0a6 7 0 1 1 12 0q-6 4-12 0Z"/>
+        </g>
+        <use href="#star" transform="translate(55 70) scale(.55)" color="#ffc36b"/>
+        <use href="#star" transform="translate(103 19) scale(.7)" color="#c9a8ff"/>
+        <use href="#star" transform="translate(10 26) scale(.45)" color="#ffc36b"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="sky" aria-hidden="true">
+        <svg class="charm left" viewBox="0 0 250 270">
+          <use href="#garland"/>
+          <path fill="currentColor" d="M100 102a32 32 0 1 0 28 46 30 30 0 0 1-28-46Z"/>
+          <use href="#star" x="118" y="122"/>
+        </svg>
+        <svg class="charm right" viewBox="0 0 250 270">
+          <use href="#garland"/>
+          <path stroke="currentColor" stroke-width="2" fill="none" d="M97 101Q101 130 123 134Q101 138 97 167Q93 138 71 134Q93 130 97 101Z"/>
+          <use href="#star" x="97" y="134"/>
+        </svg>
+      </div>
+
+      <header>
+        <p class="edition">Free Twitch overlay</p>
+        <h1 id="title">Midnight <span>Cat Parlour</span></h1>
+        <p class="intro">Viewers type <code>!cat</code> in chat to open a mystery box and collect one of four cats.</p>
+      </header>
+
+      <figure class="theatre">
+        <div class="screen" id="stage">
+          <div class="still" aria-hidden="true">
+            <svg viewBox="0 0 120 96"><use href="#teacup"/></svg>
+            Midnight Cat Parlour
+          </div>
+        </div>
+
+        <template id="demo">
+          <iframe src="demo/overlay.html?demo=1&background=scene" title="Midnight Cat Parlour live demo with fictional viewers"></iframe>
+        </template>
+
+        <figcaption>
+          <strong>Live demo</strong>
+          <span>The viewers are made up.</span>
+          <button class="control" type="button" id="toggle" aria-controls="stage" hidden>Play demo</button>
+          <a class="control" href="demo/overlay.html?demo=1&amp;background=scene" target="_blank" rel="noopener noreferrer" aria-label="Open demo in a new tab" title="Open demo in a new tab">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 4h6v6M20 4l-8 8M10 5H4v15h15v-6"/>
+            </svg>
+          </a>
+        </figcaption>
+      </figure>
+
+      <a class="download" id="download" href="midnight-cat-parlour-free.zip" download>
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
+        </svg>
+        Download free
+      </a>
+
+      <p class="note"><a href="#setup">Set up in OBS</a> · No login, key or bot needed.</p>
+    </section>
+
+    <section class="collection" aria-labelledby="cats">
+      <svg class="cup" aria-hidden="true" viewBox="0 0 120 96">
+        <use href="#teacup"/>
+      </svg>
+
+      <h2 id="cats">Meet the four cats</h2>
+
+      <div class="cats">
+        <div class="tier common">
+          <div class="cat">
+            <img src="cats.png" width="1240" height="310" alt="">
+            <h3>Button</h3>
+          </div>
+          <div class="cat">
+            <img src="cats.png" width="1240" height="310" alt="">
+            <h3>Crumpet</h3>
+          </div>
+          <p>Common <strong>60%</strong></p>
+        </div>
+
+        <div class="tier uncommon">
+          <div class="cat">
+            <img src="cats.png" width="1240" height="310" alt="">
+            <h3>Matcha</h3>
+          </div>
+          <p>Uncommon <strong>30%</strong></p>
+        </div>
+
+        <div class="tier rare">
+          <div class="cat">
+            <img src="cats.png" width="1240" height="310" alt="">
+            <h3>Thistle</h3>
+          </div>
+          <p>Rare <strong>10%</strong></p>
+        </div>
+      </div>
+
+      <p class="note">We’re preparing a larger 12-cat edition that includes your own cat.</p>
+    </section>
+
+    <section class="chapter" aria-labelledby="setup">
+      <h2 id="setup">Set up in OBS</h2>
+
+      <ol role="list">
+        <li>
+          <h3>Unzip the download</h3>
+          <p>Keep all the files together in one folder on your streaming PC. Open <code>settings.html</code> in your browser.</p>
+        </li>
+        <li>
+          <h3>Choose your channel</h3>
+          <p>Enter your Twitch channel name. Leave the command as <code>!cat</code> and select <b>Copy URL</b>. Keep this address private. It includes your folder path.</p>
+        </li>
+        <li>
+          <h3>Add a browser source</h3>
+          <p>In OBS, add a <b>Browser</b> source above your game capture. Leave <b>Local file</b> unticked and paste the URL. Set the size to 1920 × 1080. Select <b>OK</b> and try <code>!cat</code> in Twitch chat.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="chapter" aria-labelledby="questions">
+      <h2 id="questions">A few questions</h2>
+
+      <details>
+        <summary>Does it work on YouTube or Kick?</summary>
+        <p>No. It works with Twitch chat only for now.</p>
+      </details>
+
+      <details>
+        <summary>Is it safe?</summary>
+        <p>The overlay reads your public Twitch chat for commands. It never posts in chat and needs no login or key. It saves viewer IDs, usernames and cat collections in local browser storage on your own PC. Clearing that storage can erase collections.</p>
+      </details>
+
+      <details>
+        <summary>Do I need Streamer.bot?</summary>
+        <p>No. The OBS browser source reads chat directly. You don’t need a bot.</p>
+      </details>
+
+      <details>
+        <summary>Will it slow my PC down?</summary>
+        <p>It’s designed to be light, but we haven’t measured performance on every PC. Try it with your usual OBS scene before going live.</p>
+      </details>
+
+      <details>
+        <summary>Was it made with AI?</summary>
+        <p>Yes. We made the art and code with AI assistance and tested both.</p>
+      </details>
+
+      <p class="help">Need help? <a href="https://github.com/dArKIIRaZe/midnight-cat-parlour/issues">Ask on GitHub</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="https://ko-fi.com/darkiiraze">If you like it, you can leave a tip</a>. It’s optional and unlocks nothing.</p>
+    <p><a href="https://ko-fi.com/darkiiraze/shop">darkiiraze’s other free tools</a></p>
+    <p><small>Midnight Cat Parlour is not affiliated with Twitch or OBS.</small></p>
+  </footer>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const still = stage.querySelector('.still');
+    const demo = document.getElementById('demo');
+    const toggle = document.getElementById('toggle');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function showDemo(play) {
+      stage.replaceChildren(play ? demo.content.cloneNode(true) : still);
+      toggle.textContent = play ? 'Stop demo' : 'Play demo';
+      toggle.classList.toggle('playing', play);
+    }
+
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => showDemo(stage.contains(still)));
+
+    showDemo(!motion.matches);
+
+    motion.addEventListener('change', event => {
+      if (event.matches) showDemo(false);
+    });
+  </script>
+</body>
+</html>
