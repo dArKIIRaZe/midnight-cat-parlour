@@ -521,7 +521,8 @@
         scroll-behavior: auto !important;
       }
     }
-  </style>
+  .editions{max-width:640px;margin:2.6rem auto 0;overflow-x:auto}.editions table{width:100%;border-collapse:collapse;text-align:left}.editions th,.editions td{padding:.7rem .8rem;border-bottom:1px solid var(--rule)}.editions thead th{color:var(--gold);font-family:var(--book);font-size:1.2rem}.editions tbody th{font-weight:400}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
 </head>
 <body>
   <a class="skip" href="#download">Skip to download</a>
@@ -652,7 +653,17 @@
         </div>
       </div>
 
-      <p class="note">We’re preparing a larger 12-cat edition that includes your own cat.</p>
+      <div class="editions" role="region" aria-label="Free and full editions" tabindex="0"><table>
+        <thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col">Free</th><th scope="col">Full</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Cats to collect</th><td>4</td><td>12</td></tr>
+          <tr><th scope="row">Your own cat from a photo</th><td>No</td><td>Yes</td></tr>
+          <tr><th scope="row">!cats shows a viewer’s shelf</th><td>No</td><td>Yes</td></tr>
+          <tr><th scope="row">Celebration for a full set</th><td>No</td><td>Yes</td></tr>
+          <tr><th scope="row">Frame colours</th><td>1</td><td>3</td></tr>
+          <tr><th scope="row">Price</th><td>Free</td><td>£8.99 once</td></tr>
+        </tbody></table></div>
+      <p class="note">The full edition is finished but not on sale yet. Follow <a href="https://ko-fi.com/darkiiraze">darkiiraze on Ko-fi</a> to hear when it is.</p>
     </section>
 
     <section class="chapter" aria-labelledby="setup">
@@ -684,7 +695,7 @@
 
       <details>
         <summary>Is it safe?</summary>
-        <p>The overlay reads your public Twitch chat for commands. It never posts in chat and needs no login or key. It saves viewer IDs, usernames and cat collections in local browser storage on your own PC. Clearing that storage can erase collections.</p>
+        <p>The overlay reads your public Twitch chat for commands. It never posts in chat and needs no login or key. It saves viewer IDs, usernames and cat collections in local browser storage on your own PC. Clearing that storage can erase collections. To delete one viewer’s collection, type <code>!catreset</code> and their Twitch name in your chat.</p>
       </details>
 
       <details>
