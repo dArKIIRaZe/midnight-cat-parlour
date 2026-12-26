@@ -438,7 +438,7 @@ form,.inputs{
   overflow:hidden;
   display:flex;
   flex-direction:column;
-  position:sticky;
+  position:static;
   top:10px;
   align-self:start
 }
